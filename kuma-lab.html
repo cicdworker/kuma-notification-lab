@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>维护页也返回 200，手机会响吗？ · WxPusher 监控实验室</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4f5ef;--ink:#112b2c;--teal:#00695b;--mint:#c8f4dc;--line:#dce2db;--muted:#526366;--red:#b83e2b;--yellow:#935500}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:0 34px 24px}
+header,.between,.brand,nav,.key,.buttons,.notice,.lead,footer{display:flex;align-items:center}
+header,.between,footer{justify-content:space-between}
+header{padding:22px 0 17px;border-bottom:1px solid #cdd7cc}
+.brand{gap:10px;font-weight:700;font-size:16px}.brand svg{width:31px;height:31px}
+.kicker,code,.tag,.number,output,.tick,.caps,.when,small{font-family:"SFMono-Regular",Consolas,monospace}
+.kicker,.caps{font-size:12px;letter-spacing:1.25px;font-weight:600}
+.kicker{color:var(--teal)}.tag{font-size:12px;background:#e3ebe2;color:#315756;padding:4px 10px;border-radius:5px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3.15vw,43px);line-height:1.24;letter-spacing:-1.3px;margin:8px 0 11px}
+h1 span{color:var(--teal)}h2{font-size:18px;line-height:1.4}
+.intro{padding:28px 0 20px}.intro p,.hint,footer,.reading{color:var(--muted)}
+button{cursor:pointer;border:1px solid #cfd9d3;font:inherit;color:var(--ink);font-weight:550;border-radius:8px;background:#fff;padding:7px 13px;line-height:1.4}
+button:hover{border-color:var(--teal)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+:focus-visible{outline:3px solid #f4933b;outline-offset:3px}
+nav{gap:8px;flex-wrap:wrap;padding-bottom:18px}nav button{font-size:14px}
+nav b{margin-right:7px;opacity:.7;font-size:12px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 304px}
+.card{border-radius:18px;border:1px solid var(--line);background:white;min-width:0}
+.control{padding:18px 22px;display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:22px;margin-bottom:14px}
+.label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:9px}
+.buttons{gap:4px}.buttons button{flex:1;padding:7px 8px;font:600 14px/1.42 "SFMono-Regular",Consolas,monospace}
+output{font-size:15px;color:var(--teal)}input[type=range]{width:100%;accent-color:var(--teal);margin:8px 0 0;height:20px;cursor:pointer}
+.panel{padding:21px 26px 18px}.key{gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.ok{background:#007961}.pending{background:#d1891b}.down{background:#c44734}
+.band{background:repeating-linear-gradient(120deg,#feede4 0,#feede4 6px,#f9ddcf 6px,#f9ddcf 8px);border-right:1px solid #e69d77;border-left:1px solid #e69d77;position:absolute;top:0;bottom:0}
+.plot{margin:17px 0 0;position:relative}.charts{margin:0 19px;position:relative}
+.incident{padding:4px 10px;font-size:13px;font-weight:600;display:inline-block;background:#fff1e9;color:#a44524;border-radius:6px}
+.row{position:relative;height:75px}
+.row .between{position:absolute;top:9px;left:-8px;right:-8px;font-size:13px}.row strong{background:#fff;border-radius:5px;padding:1px 5px}
+.status{color:var(--muted);font-size:12px}
+.track{position:absolute;left:0;right:0;top:53px;height:2px;background:#c9d4ce}
+.point{display:block;position:absolute;top:1px;width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 3px #fff;transform:translate(-50%,-50%)}
+.point.pending{border-radius:3px;transform:translate(-50%,-50%) rotate(45deg);width:12px;height:12px}
+.point.down{border-radius:3px}.axis{position:relative;height:26px;margin:0 19px}.tick{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.explain{padding-top:14px;border-top:1px solid var(--line);font-size:14px;min-height:81px}
+.explain b{color:var(--teal);display:block;margin-bottom:4px;font-size:16px}
+.dark{padding:22px;background:#112e30;color:white;border-color:#112e30;display:flex;flex-direction:column}
+.caps{color:#a9dbcb}.number{font-size:41px;line-height:1.45;font-weight:650;color:#b1f4cc}.unit{font-size:14px;margin-left:7px;color:#d8e9e3}
+.notice{gap:12px;background:#203f42;border-radius:10px;padding:10px 12px;margin-top:8px;border:1px solid #365356}
+.when{font-size:13px;color:#ccddd8}.notice strong{display:block;line-height:1.4;font-size:14px}.pill{color:#91eac0}.warn{color:#ffb8a6}
+.none{padding:22px 0;color:#d2e8df;border-block:1px dashed #416263;margin-top:14px}
+.dark .hint{color:#b7d3ce;font-size:12px;margin-top:auto;padding-top:14px}
+details{margin-top:14px;padding:13px 21px}summary{cursor:pointer;font-size:14px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 3px;text-align:left;border-bottom:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);margin:12px 0}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 22px;margin-top:14px;background:#def2e5;border-color:#d0e8d9}.cta p{margin-top:4px;color:#335952;font-size:14px}
+a{color:#006859;text-underline-offset:3px}.action{display:inline-block;text-align:center;padding:11px 16px;border-radius:9px;background:var(--teal);color:white;font-weight:650;text-decoration:none;white-space:nowrap}.action:hover{background:#174a44}
+footer{font-size:12px;gap:16px;flex-wrap:wrap;padding:16px 2px 0}
+@media(max-width:880px){main{padding:0 18px 18px}.grid{grid-template-columns:1fr}.control{grid-template-columns:1fr 1fr;gap:16px}.dark{padding:18px}.number{font-size:29px}.panel{padding:18px}.cta{align-items:flex-start;flex-direction:column}.cta .action{width:100%}}
+@media(max-width:540px){main{padding:0 12px 18px}header{padding:14px 0}.intro{padding:18px 0}.intro p{font-size:14px}.tag{font-size:10px}.brand{font-size:14px}.brand svg{width:26px;height:26px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:7px 3px}.panel>.between{align-items:flex-start;flex-direction:column;gap:7px}.control{padding:13px 14px;gap:10px 14px}.row .between{font-size:12px}.row .status{font-size:11px}.charts,.axis{margin:0 10px}.tick{font-size:10px}.point{width:12px;height:12px}.cta{padding:16px}.number{font-size:27px}footer{gap:7px}.kicker{font-size:11px}.panel{padding:14px}.label{font-size:12px}h1{letter-spacing:-.7px}h1 span{display:block}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#06695b"/><path d="M4 16h6l4-8 5 16 3-8h6" stroke="#affad2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>WxPusher 监控实验室</div><span class="tag">离线模拟 · 无需令牌</span></header>
+<section class="intro"><div class="kicker">UPTIME KUMA　/　HTTP × KEYWORD</div>
+<h1>商品页换成维护页，<span>手机会响吗？</span></h1>
+<p>同一地址，两种检查。试着改变返回码、故障时长和重试次数，看看哪一次检查会触发提醒。</p></section>
+<noscript>请先审阅源码，然后在本地允许 JavaScript 运行。页面不连接监控实例。</noscript>
+<nav id="presets" aria-label="选择预设场景">
+<button data-preset="0"><b>01</b>维护页仍是 200</button><button data-preset="1"><b>02</b>故障落在间隔内</button>
+<button data-preset="2"><b>03</b>重试时已恢复</button><button data-preset="3"><b>04</b>两项一起报警</button>
+</nav>
+<section class="control card" aria-label="演练参数">
+<div><span class="label">故障时返回码</span><div role="group" aria-label="返回码" class="buttons" data-group="code"><button>200</button><button>503</button></div></div>
+<div><label class="label between" for="duration">持续时间 <output id="durationLabel" for="duration"></output></label><input id="duration" type="range" min="10" max="200" value="140" step="5"></div>
+<div><span class="label">检查与重试间隔（秒）</span><div role="group" aria-label="间隔秒数" class="buttons" data-group="gap"><button>30</button><button>60</button></div></div>
+<div><span class="label">最多重试（次）</span><div role="group" aria-label="最多重试" class="buttons" data-group="retries"><button>0</button><button>1</button><button>2</button></div></div>
+</section>
+<div class="grid">
+<section class="panel card">
+<div class="between"><h2>五分钟探测记录</h2><div class="key"><span><i class="ok"></i>正常</span><span><i class="pending"></i>等待重试</span><span><i class="down"></i>故障</span></div></div>
+<div class="plot"><span id="window" class="incident"></span>
+<div class="charts"><div class="band" id="band"></div>
+<div class="row"><div class="between"><strong>HTTP 状态码</strong><span id="httpLabel" class="status"></span></div><div class="track" id="http"></div></div>
+<div class="row"><div class="between"><strong>HTTP + 关键字</strong><span id="wordLabel" class="status"></span></div><div class="track" id="word"></div></div>
+</div><div class="axis" id="axis"></div></div>
+<div class="explain" aria-live="polite"><b id="result"></b><p id="reason"></p></div>
+</section>
+<aside class="dark card"><div class="between"><div class="caps">通知预览</div><span class="caps">00:00 – 05:00</span></div>
+<div><span class="number" id="count"></span><span class="unit">条预期通知</span></div>
+<div id="events"></div><p class="hint">仅模拟绑定两项监控后的状态变化。下方明细可逐次对照。没有真实发送。</p></aside>
+</div>
+<details class="card"><summary>查看逐次检查与模拟条件</summary>
+<p class="note">起点为正常。正常页返回 200，源码含 catalog-ready。故障从第 10 秒开始，状态码由上方选定，页面无该关键字。恢复时刻恰好被检查时按正常计算。两项均接受 200–299，无维护时段、反向匹配、重复通知、网络延迟或重启。仅模拟普通 HTTP 检查，检查和重试间隔相同。实际行为请在自己的测试实例中核对。</p>
+<table><thead><tr><th>时刻</th><th>响应</th><th>关键字</th><th>HTTP</th><th>含关键字</th></tr></thead><tbody id="rows"></tbody></table></details>
+<section class="cta card"><div><h2>在自己的测试环境验证一次</h2><p>从官网获取客户端，先在 Kuma 的 WxPusher 通知里测试收件。再给一个测试监控项绑定通知，核对故障与恢复。</p></div><a class="action" rel="noreferrer" href="https://wxpusher.zjiecode.com/?utm_source=github&amp;utm_medium=integration&amp;utm_campaign=kuma-lab-202612&amp;utm_content=home">前往 WxPusher 官网 ↗</a></section>
+<footer><span>WxPusher 团队独立教学工具 · AI 辅助制作 · 非 Uptime Kuma 官方组件</span><span><a href="https://www.cnblogs.com/zjiecode/p/24038970" rel="noreferrer">关键字演练</a>　<a href="https://www.cnblogs.com/zjiecode/p/24017159" rel="noreferrer">排查收件</a>　<a href="https://github.com/cicdworker/kuma-notification-lab/blob/v0.1.0/README.md" rel="noreferrer">本机实验说明</a></span></footer>
+</main>
+<script id="model">
+"use strict";
+const presets = [
+  {code:200,duration:140,gap:60,retries:1},
+  {code:503,duration:35,gap:60,retries:0},
+  {code:503,duration:70,gap:60,retries:1},
+  {code:503,duration:140,gap:60,retries:1}
+];
+function simulate({code,duration,gap,retries}) {
+  if (![200,503].includes(code) || ![30,60].includes(gap) ||
+      ![0,1,2].includes(retries) || !Number.isInteger(duration) || duration<10 || duration>200)
+    throw new RangeError("Unknown scenario");
+  const rows=[], events=[], misses={http:0,word:0};
+  for (let sec=0;sec<=300;sec+=gap) {
+    const bad=sec>=10 && sec<10+duration;
+    const row={sec,code:bad ? code : 200,hasWord:!bad};
+    for (const key of ["http","word"]) {
+      const fail=row.code!==200 || (key==="word" && !row.hasWord);
+      const previous=misses[key];
+      const n=misses[key]=fail ? previous+1 : 0;
+      row[key]=n===0 ? "ok" : n<=retries ? "pending" : "down";
+      if (n===retries+1) events.push({key,sec,type:"down"});
+      if (!fail && previous>retries) events.push({key,sec,type:"ok"});
+    }
+    rows.push(row);
+  }
+  return {rows,events};
+}
+</script>
+<script id="view">
+const el=id=>document.getElementById(id);
+const clock=sec=>String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+const labels={ok:"正常",down:"故障",pending:"等待重试"};
+const kinds={http:"状态码",word:"关键字"};
+let setting={...presets[0]};
+function render() {
+  const {duration,gap,retries,code}=setting;
+  const {rows,events}=simulate(setting);
+  const hits=rows.filter(r=>!r.hasWord).length;
+  const first=rows.find(r=>r.word==="down");
+  const affected=10+duration;
+  document.querySelectorAll("[data-preset]").forEach(b=>{
+    const cfg=presets[Number(b.dataset.preset)];
+    b.setAttribute("aria-pressed",String(Object.keys(cfg).every(k=>cfg[k]===setting[k])));
+  });
+  document.querySelectorAll("[data-group] button").forEach(b=>{
+    b.setAttribute("aria-pressed",String(Number(b.textContent)===setting[b.parentElement.dataset.group]));
+  });
+  el("duration").value=duration;
+  el("durationLabel").textContent=duration+" 秒";
+  el("window").textContent=clock(10)+" – "+clock(affected)+"　"+(code===200?"维护页":"服务异常")+" · HTTP "+code;
+  el("band").style.left=10/3+"%";
+  el("band").style.width=duration/3+"%";
+  for(const key of ["http","word"]) {
+    const failed=events.find(item=>item.key===key && item.type==="down");
+    el(key+"Label").textContent=failed ? clock(failed.sec)+" 发现故障" : rows.some(r=>r[key]==="pending")?"重试后正常":"始终正常";
+    el(key).innerHTML=rows.map(r=>'<span class="point '+r[key]+'" style="left:'+r.sec/3+'%" title="'+clock(r.sec)+' '+labels[r[key]]+'"></span>').join("");
+  }
+  el("axis").innerHTML=[0,60,120,180,240,300].map(s=>'<span class="tick" style="left:'+s/3+'%">'+clock(s)+'</span>').join("");
+  el("count").textContent=events.length;
+  el("events").innerHTML=events.length ? events.map(e=>'<div class="notice"><span class="when">'+clock(e.sec)+'</span><strong>'+kinds[e.key]+' · <span class="'+(e.type==="down"?"warn":"pill")+'">'+(e.type==="down"?"故障 Down":"恢复 Up")+'</span></strong></div>').join("") : '<div class="none">没有产生故障或恢复提醒。</div>';
+  let title,why;
+  if (!hits) {
+    title="故障发生过，却没有一次检查碰到它";
+    why="第 10 秒开始，第 "+affected+" 秒恢复。第一次复查在第 "+gap+" 秒，页面已经恢复。可以试着延长故障时间。";
+  } else if (!first) {
+    title="看到了异常，重试时已经恢复";
+    why="故障期间检查了 "+hits+" 次。最多重试 "+retries+" 次，需要连续失败 "+(1+retries)+" 次才进入 Down。等待重试后直接恢复，不产生恢复提醒。";
+  } else {
+    title=code===200?"只有关键字检查发现了变化":"两个监控项都看到了故障";
+    why=code===200?"返回码仍为 200，但源码里的 catalog-ready 已消失。连续失败 "+(retries+1)+" 次转为 Down，标记回来后才提醒恢复。":"503 超出两项允许的正常范围。如果只想收到一组通知，先只给关键字监控项绑定个人通知。";
+  }
+  el("result").textContent=title;
+  el("reason").textContent=why;
+  el("rows").innerHTML=rows.map(r=>"<tr>"+[clock(r.sec),r.code,r.hasWord?"有":"无",labels[r.http],labels[r.word]].map(t=>"<td>"+t+"</td>").join("")+"</tr>").join("");
+}
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{
+  setting={...presets[Number(b.dataset.preset)]};render();
+}));
+document.querySelectorAll("[data-group] button").forEach(b=>b.addEventListener("click",()=>{
+  setting[b.parentElement.dataset.group]=Number(b.textContent);render();
+}));
+el("duration").addEventListener("input",e=>{setting.duration=Number(e.target.value);render()});
+render();
+</script>
+</body>
+</html>
