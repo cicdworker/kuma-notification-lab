@@ -19,7 +19,7 @@
 | 重试时已恢复 | 01:00 失败，02:00 重试时已正常。没有进入故障状态 | 保持 60 秒间隔，把最多重试调到 0 次 |
 | 两项一起报警 | 两次故障提醒加两次恢复提醒 | 把最多重试改成 2 次，看两项是否还会进入故障 |
 
-模型参照 Uptime Kuma 2.5.0 的[重试逻辑](https://github.com/louislam/uptime-kuma/blob/2.5.0/server/model/monitor.js#L851-L893)和[状态变化判断](https://github.com/louislam/uptime-kuma/blob/2.5.0/server/model/monitor.js#L1284-L1309)。假设检查与重试间隔相同，忽略请求耗时、启动、维护时段、反向匹配和网络波动。这里的维护页只是站点返回的内容。通知预览是预计的变化次数，真实收件还取决于通知设置和设备状态。
+模型参照 Uptime Kuma 2.5.0 的[重试逻辑](https://github.com/louislam/uptime-kuma/blob/2.5.0/server/model/monitor.js#L947-L970)和[状态变化判断](https://github.com/louislam/uptime-kuma/blob/2.5.0/server/model/monitor.js#L1385-L1443)。假设检查与重试间隔相同，忽略请求耗时、启动、维护时段、反向匹配和网络波动。这里的维护页只是站点返回的内容。通知预览是预计的变化次数，真实收件还取决于通知设置和设备状态。
 
 ## 2. 可选，用自己的 Kuma 验证同一地址
 
