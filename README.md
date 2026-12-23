@@ -2,6 +2,8 @@
 
 商品目录被换成维护页，顾客下不了单，手机为什么没响？这个小实验可以把页面故障、检查时机和通知绑定分开看。由 WxPusher 团队独立制作，含自有产品介绍与 AI 辅助开发。非 Uptime Kuma 官方组件。
 
+**测试成功却收不到告警？** [按手机上最后一条消息排查](./receipt-check.md)。从测试、故障、恢复三条摘要出发，分清监控没变红、规则没绑定和锁屏没提醒。
+
 [下载单文件演练页](https://github.com/cicdworker/kuma-notification-lab/releases/download/v0.1.0/kuma-lab.html) · [查看源码](kuma-lab.html) · [下载与校验](https://github.com/cicdworker/kuma-notification-lab/releases/tag/v0.1.0) · [English](#english)
 
 ![两项监控都每分钟检查一次。商品维护页返回 200，关键字消失，第 2 分钟出现故障，第 3 分钟恢复](preview.png)
